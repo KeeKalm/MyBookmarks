@@ -1,0 +1,33 @@
+# MyBookmarks 最初的配置文件（保留；包含完整默认配置与说明，不自动读取、不自动合并）
+# 默认使用的配置文件是 config.yaml；所有键必填，缺失、类型或取值非法均按 FATAL「配置错误」终止。
+
+# 书签根目录；相对路径以仓库根目录为基准，也可写绝对路径
+input_dir: bookmarks
+
+# 输出目录；相对路径以仓库根目录为基准，也可写绝对路径
+output_dir: dist
+
+# 站点标题
+site_title: MyBookmarks
+
+# 书签浏览页默认搜索范围：
+#   current      当前文件夹（含子文件夹）
+#   all          整个
+#   current_only 仅当前文件夹（不含子文件夹）
+default_search_scope: current
+
+# tag 前缀：启用时把 "#<前缀>/xxx" 归一化为 "xxx"；固定 "/" 分隔、区分大小写
+# 为空时（"" 或留空）表示无前缀，tag 原样解析
+tag_prefix: "BM"
+
+# 搜索相关度权重（title / tag / url），多字段命中累加
+search_weights:
+  title: 3
+  tag: 2
+  url: 1
+
+# 搜索结果每页条数
+page_size: 20
+
+# 主题：light / dark / system
+theme: system

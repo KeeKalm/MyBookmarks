@@ -1,0 +1,63 @@
+name: Build and Publish MyBookmarks
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'bookmarks/**'
+      - 'src/**'
+      - 'config/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mybookmarks-publish
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --omit=dev
+
+      - name: Generate site
+        id: generate
+        shell: bash
+        run: |
+          set +e
+          npm run generate
+          status=$?
+          set -e
+          echo "status=${status}" >> "$GITHUB_OUTPUT"
+          if [ "$status" -ne 0 ] && [ "$status" -ne 1 ]; then
+            echo "::error::生成器异常退出（退出码 ${status}）"
+            exit "$status"
+          fi
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Publish to main and gh-pages
+        env:
+          GEN_STATUS: ${{ steps.generate.outputs.status }}
+          MAIN_BRANCH: main
+          GH_BRANCH: gh-pages
+        shell: bash
+        run: bash .github/scripts/publish.sh "$GEN_STATUS"

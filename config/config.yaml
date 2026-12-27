@@ -19,7 +19,8 @@ default_search_scope: current
 
 # tag 前缀：启用时把 "#<前缀>/xxx" 归一化为 "xxx"；固定 "/" 分隔、区分大小写
 # 为空时（"" 或留空）表示无前缀，tag 原样解析
-tag_prefix: "BM"
+# 本仓库实际书签数据使用 #_BM/... 前缀（如 #_BM/Windows/QoL），故默认配置取 "_BM"；如需改为其他前缀请同步修改
+tag_prefix: "_BM"
 
 # 搜索相关度权重（title / tag / url），多字段命中累加
 search_weights:

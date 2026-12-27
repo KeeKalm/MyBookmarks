@@ -1,0 +1,13 @@
+node_modules/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+tests/artifacts/
+.playwright/
+
+# bookmarks/ 下只跟踪 BM.md 与 .gitkeep；其余文件/目录（附件、其他笔记、.obsidian 等）一律忽略
+/bookmarks/**
+!/bookmarks/**/
+!/bookmarks/**/BM.md
+!/bookmarks/**/.gitkeep

@@ -18,7 +18,7 @@ default_search_scope: current
 
 # tag 前缀：启用时把 "#<前缀>/xxx" 归一化为 "xxx"；固定 "/" 分隔、区分大小写
 # 为空时（"" 或留空）表示无前缀，tag 原样解析
-tag_prefix: "BM"
+tag_prefix: "_BM"
 
 # 搜索相关度权重（title / tag / url），多字段命中累加
 search_weights:

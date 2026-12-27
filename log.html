@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日志 - MyBookmarks</title>
+  <link rel="icon" href="assets/img/defaultfavicon.png">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/log.css">
+  <script src="data/meta.js"></script>
+  <script src="assets/js/theme.js"></script>
+</head>
+<body class="page-log">
+  <header class="site-header">
+    <a class="brand" href="index.html" id="brand-link">MyBookmarks</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="index.html">导航</a>
+      <a href="bookmarks.html">浏览书签</a>
+    </nav>
+  </header>
+
+  <main class="log-page">
+    <div class="log-heading">
+      <h1>生成日志</h1>
+      <p class="log-subtitle" id="log-subtitle">展示最近一次尝试生成的全部日志</p>
+    </div>
+
+    <div class="log-controls">
+      <div class="control-group" id="level-filter" role="group" aria-label="按级别筛选">
+        <button type="button" class="chip" data-level="">全部</button>
+        <button type="button" class="chip" data-level="FATAL">FATAL</button>
+        <button type="button" class="chip" data-level="ERROR">ERROR</button>
+        <button type="button" class="chip" data-level="WARN">WARN</button>
+        <button type="button" class="chip" data-level="INFO">INFO</button>
+      </div>
+      <div class="control-group" id="group-switch" role="group" aria-label="分组方式">
+        <button type="button" class="chip" data-group="level">按级别分组</button>
+        <button type="button" class="chip" data-group="file">按文件分组</button>
+      </div>
+    </div>
+
+    <div id="log-content" class="log-content" aria-live="polite"></div>
+  </main>
+
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="返回顶部" hidden>↑ 顶部</button>
+  <noscript><p class="noscript-tip">需要启用 JavaScript 才能查看日志。</p></noscript>
+  <script src="data/logs.js"></script>
+  <script src="assets/js/log.js"></script>
+</body>
+</html>

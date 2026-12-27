@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyBookmarks</title>
+  <link rel="icon" href="assets/img/defaultfavicon.png">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/index.css">
+  <script src="data/meta.js"></script>
+  <script src="assets/js/theme.js"></script>
+</head>
+<body class="page-index">
+  <header class="site-header">
+    <a class="brand" href="index.html" id="brand-link">MyBookmarks</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="bookmarks.html" id="nav-browse">浏览书签</a>
+      <a href="log.html" id="nav-log">日志</a>
+    </nav>
+  </header>
+
+  <main class="home">
+    <section class="hero" aria-labelledby="site-title">
+      <h1 id="site-title">MyBookmarks</h1>
+      <p class="hero-subtitle">个人书签导航与搜索</p>
+      <form id="search-form" class="search-bar hero-search" role="search" autocomplete="off">
+        <label class="sr-only" for="search-input">搜索书签</label>
+        <input id="search-input" name="q" type="search" placeholder="搜索标题、标签或网址；支持 title: tag: url: 与 #标签" aria-label="搜索书签" autocomplete="off" spellcheck="false">
+        <button type="submit" class="btn btn-primary" id="search-btn">搜索</button>
+        <button type="button" class="btn" id="clear-btn">清空</button>
+      </form>
+      <p class="search-tip">按回车或点击“搜索”开始 · <kbd>/</kbd> 聚焦搜索框 · <kbd>Esc</kbd> 清空</p>
+    </section>
+
+    <section class="hero-action" aria-label="快捷入口">
+      <a class="btn btn-primary btn-large" id="browse-btn" href="bookmarks.html">浏览书签</a>
+      <a class="btn btn-large" id="log-btn" href="log.html">查看日志</a>
+    </section>
+
+    <section class="dashboard" aria-label="站点统计">
+      <article class="stat-card">
+        <h2 class="stat-label">总书签数</h2>
+        <p class="stat-value" id="stat-total">—</p>
+      </article>
+      <article class="stat-card">
+        <h2 class="stat-label">标签数</h2>
+        <p class="stat-value" id="stat-tags">—</p>
+      </article>
+      <article class="stat-card stat-status-card">
+        <h2 class="stat-label">生成状态</h2>
+        <div class="stat-status" id="stat-status">—</div>
+      </article>
+      <article class="stat-card">
+        <h2 class="stat-label">本次页面生成时间</h2>
+        <p class="stat-value stat-time" id="stat-last-success">—</p>
+      </article>
+      <article class="stat-card">
+        <h2 class="stat-label">最后一次尝试生成时间</h2>
+        <p class="stat-value stat-time" id="stat-last-attempt">—</p>
+      </article>
+    </section>
+  </main>
+
+  <noscript><p class="noscript-tip">需要启用 JavaScript 才能查看统计与搜索书签。</p></noscript>
+  <script src="assets/js/index.js"></script>
+</body>
+</html>

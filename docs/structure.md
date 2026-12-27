@@ -9,8 +9,12 @@
 ```text
 MyBookmarks/
 ├─ .github/
-│  └─ workflows/
-│     └─ publish.yml                  # CI：生成 → 提交 dist → 同步 gh-pages
+│  ├─ workflows/
+│  │  └─ publish.yml                  # CI：生成 → 提交 dist → 同步 gh-pages
+│  └─ scripts/
+│     └─ publish.sh                   # 发布脚本（提交信息遵循 specs/git-commit.spec.md）
+├─ bin/
+│  └─ bm.js                          # bm 命令入口（package.json 的 bin.bm；npm link 后全局可用 bm generate）
 ├─ bookmarks/                         # 书签源（Obsidian 兼容）
 │  ├─ BM.md                           # 根目录书签
 │  └─ <文件夹>/BM.md                  # 子文件夹书签（可多层嵌套）
@@ -63,9 +67,11 @@ MyBookmarks/
 ├─ docs/
 │  ├─ requirements.md                 # 需求清单
 │  ├─ structure.md                    # 本文件
-│  ├─ configuration.md                # 配置说明（待编写）
-│  ├─ usage.md                        # 使用说明（待编写）
-│  └─ maintenance.md                  # 维护说明（待编写）
+│  ├─ configuration.md                # 配置说明
+│  ├─ usage.md                        # 使用说明
+│  └─ maintenance.md                  # 维护说明
+├─ specs/
+│  └─ git-commit.spec.md              # Git 提交约束（type 英文、project+中文 subject、不擅自提交/重写历史）
 ├─ tests/                             # 测试（node --test）
 ├─ package.json
 ├─ package-lock.json
@@ -78,12 +84,15 @@ MyBookmarks/
 | 路径 | 职责 | 是否提交主分支 | 说明 |
 |---|---|---|---|
 | `.github/workflows/publish.yml` | CI 构建与发布 | 是 | 推送触发、生成、提交 `dist/`、同步 `gh-pages` |
-| `bookmarks/` | 书签源 | 是（真实文件） | 本地可用 Windows 目录联接（junction）指向 Obsidian 书签目录；Git 中不提交 symlink |
+| `.github/scripts/publish.sh` | CI 发布脚本 | 是 | 主分支与 `gh-pages` 同步规则；自动提交信息遵循 `specs/git-commit.spec.md` |
+| `bin/bm.js` | `bm` 命令入口 | 是 | `package.json` 的 `bin.bm`；`npm link` 后提供 `bm generate [--config]`、`--help`、`--version` |
+| `bookmarks/` | 书签源 | 是（真实文件，仅 `BM.md` 与 `.gitkeep`） | 本地可用 Windows 目录联接（junction）指向 Obsidian 书签目录；Git 中不提交 symlink；`.gitignore` 只放行任意层级的 `BM.md` 与 `.gitkeep`，其余文件/目录忽略 |
 | `config/` | 配置 | 是 | 可存放多个配置文件，每次生成只使用其中一个；默认 `config.yaml`，见第 5 节 |
 | `src/generator/` | 生成器源码 | 是 | Node.js；运行依赖为 YAML 解析库 |
 | `src/web/` | 浏览器端源码 | 是 | HTML、CSS、经典脚本（IIFE）、默认图标 |
 | `dist/` | 生成产物 | 是 | `gh-pages` 分支根目录与最新 `dist/` 保持一致 |
 | `docs/` | 项目文档 | 是 | 需求、结构、配置、使用、维护 |
+| `specs/` | 约束文档 | 是 | `git-commit.spec.md`：Git 提交约束（优先级、中文规范格式、不擅自提交/重写历史） |
 | `tests/` | 测试 | 是 | 覆盖解析、校验、排序、构建与写入规则 |
 | `package.json` / `package-lock.json` | Node 项目清单与依赖锁定 | 是 | 提供 `npm run generate` 等脚本 |
 | `.gitignore` | Git 忽略规则 | 是 | 只忽略依赖与临时文件，不忽略 `dist/` |
@@ -149,25 +158,26 @@ MyBookmarks/
 - FATAL：主分支 `dist/` 与 `gh-pages` 中只更新 `data/meta.js`、`data/logs.js`，页面与书签数据保留上次成功版本。
 - 首次发布由 workflow 初始化 `gh-pages`（含常驻导航页、日志页、静态资源与初始数据）。
 - 使用 `GITHUB_TOKEN` 推送不会递归触发 workflow。
+- 自动提交信息遵循 `specs/git-commit.spec.md`：`chore(MyBookmarks.dist): … [skip ci]`、`chore(MyBookmarks.publish): … [skip ci]`（中文 subject、总长 ≤ 72 字符）。
 
 ## 7. 当前落地状态（2026-12-27）
 
-已存在：
+已全部落地：
 
-- `docs/requirements.md`、`docs/structure.md`（本文件）
-- `config/config.yaml`（默认使用的配置文件）、`config/config.default.yaml`（最初的配置文件）
-- `src/web/assets/img/defaultfavicon.png`
-- `bookmarks/`：已通过目录联接（junction）指向本地 Obsidian 书签目录，内含实际 `BM.md` 书签文件（尚未提交）
-- 本地空目录骨架：`.github/workflows/`、`src/generator/`、`src/web/assets/{css,js/bookmarks}/`、`dist/{assets/{css,js,img},data}/`、`tests/`（Git 不跟踪空目录）
+- 文档：`docs/requirements.md`、`docs/structure.md`（本文件）、`docs/configuration.md`、`docs/usage.md`、`docs/maintenance.md`、`README.md`
+- 约束文档：`specs/git-commit.spec.md`（Git 提交规范；CI 自动提交信息已同步为规范中文格式）
+- 配置：`config/config.yaml`（默认使用，`tag_prefix` 取 `_BM` 以匹配实际书签 `#_BM/...`）、`config/config.default.yaml`（最初完整配置，当前 `tag_prefix: "_BM"`，不自动读取/合并）
+- 命令行入口：`bin/bm.js`（`package.json` `bin.bm`，`bm generate [--config <路径>]`、`bm --help`、`bm --version`）
+- 生成器：`src/generator/{index,config,logger,scanner,parser,sorter,builder}.js`
+- 浏览器端：`src/web/{index,log,bookmarks}.html` 与 `src/web/assets/{css,js,img}/**`
+- 产物：`dist/` 初始成功产物（由 `npm run generate` 生成，提交到主分支）
+- 测试：`tests/unit/*.test.js`（含配置、日志、解析、扫描、搜索、集成、发布模拟与提交信息规范、工作流、忽略规则、`bm` 入口）、`tests/e2e/site.test.js`、`tests/helpers.js`
+- CI：`.github/workflows/publish.yml` 与 `.github/scripts/publish.sh`（发布脚本可本地模拟测试）
+- 工程：`package.json`、`package-lock.json`、`.gitignore`
+- `bookmarks/`：通过目录联接（junction）指向本地 Obsidian 书签目录；Git 中呈现为真实文件（`core.symlinks=false`），不提交 symlink
 
-待实现：
+## 8. 已确认的实现约定（原待确认事项）
 
-- `src/generator/` 各模块、`src/web/` 页面与前端资源
-- `dist/` 初始产物、`.github/workflows/publish.yml`
-- `package.json`、`package-lock.json`、`.gitignore`、`tests/`
-- `docs/configuration.md`、`docs/usage.md`、`docs/maintenance.md`
-
-## 8. 待确认事项
-
-- 常驻页面如何取得站点级配置（`site_title`、`theme` 等）：建议在生成时固化进 `meta.js` 的站点级附加字段（涉及 META-09 字段清单补充），尚未最终确认。
-- 配置错误时 `output_dir` 不可知，FATAL 的 `meta.js`、`logs.js` 写到哪里：建议固定写 `dist/data/`，尚未最终确认。
+- 常驻页面站点级配置：在 `meta.js` 中增加站点级附加字段 `site_title`、`theme`、`default_search_scope`、`page_size`、`search_weights`（与 META-09 的九个必填字段并存）；FATAL 时沿用上次成功 `meta.js` 中的站点级字段。
+- 配置错误时 `output_dir` 不可知：FATAL 的 `meta.js`、`logs.js` 固定写入 `<repoRoot>/dist/data/`，并按缺失兜底补拷常驻导航页、日志页与静态资源。
+- 上述约定及搜索排序、URL 去重、成功状态值等设计细节的完整清单见 `docs/maintenance.md` 的“假设与设计决策”。
